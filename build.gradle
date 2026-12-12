@@ -1,0 +1,27 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.78'
+}
+
+version = mod_version
+group = 'dev.offbrandidiot.adminwatch'
+base { archivesName = 'adminwatch-neoforge-1.21.1' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+    runs {
+        server { server() }
+    }
+}
+
+processResources {
+    inputs.property 'version', mod_version
+    filesMatching('META-INF/neoforge.mods.toml') { expand version: mod_version }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
