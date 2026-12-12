@@ -70,10 +70,11 @@ You can also build it yourself from source and compare.
 
 ## Building from source
 
-Needs **Java 21** and **Gradle 8.10+**.
+Needs **Java 21**. The Gradle wrapper is included, so you don't need Gradle installed.
 
 ```
-gradle build
+gradlew.bat build      # Windows
+./gradlew build        # Linux/macOS
 ```
 
 The jar is written to `build/libs/`.
