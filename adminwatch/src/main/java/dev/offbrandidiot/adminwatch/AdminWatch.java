@@ -13,10 +13,14 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import dev.offbrandidiot.adminwatch.discord.DiscordConfig;
+import dev.offbrandidiot.adminwatch.discord.DiscordRest;
 import org.slf4j.Logger;
 
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,7 +37,20 @@ public final class AdminWatch {
     /** Players waiting for their join notice -> ticks left. */
     private static final Map<UUID, Integer> PENDING_NOTICES = new ConcurrentHashMap<>();
 
+    /** Optional Discord logging to #admin-watch (null when not configured). */
+    private static DiscordRest discord;
+    private static String adminChannel = "";
+
     public AdminWatch(IEventBus modBus) {
+        DiscordConfig cfg = DiscordConfig.load(LOGGER);
+        if (cfg.hasToken() && !cfg.adminWatchChannelId.isEmpty()) {
+            discord = new DiscordRest(cfg.botToken, LOGGER);
+            adminChannel = cfg.adminWatchChannelId;
+            LOGGER.info("[AdminWatch] Discord logging enabled.");
+        } else {
+            LOGGER.info("[AdminWatch] Discord logging off (no bot_token / admin_watch_channel_id in config/{}).", DiscordConfig.FILE_NAME);
+        }
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> { if (discord != null) discord.shutdown(); });
         NeoForge.EVENT_BUS.addListener(AdminWatch::onPlayerJoin);
         NeoForge.EVENT_BUS.addListener(AdminWatch::onPlayerLeave);
         NeoForge.EVENT_BUS.addListener(AdminWatch::onServerTick);
@@ -77,16 +94,33 @@ public final class AdminWatch {
                 .append(link));
     }
 
-    /** Broadcasts a manually-run privileged command to every player and the log. Must be called on the server thread. */
+    /** True for /op and /deop - these change who has admin powers, so they get highlighted. */
+    private static boolean isOpChange(String cmd) {
+        String c = cmd.toLowerCase(Locale.ROOT);
+        return c.startsWith("/op ") || c.startsWith("/deop ");
+    }
+
+    /** Broadcasts a manually-run privileged command to every player, the log, and Discord. Must be called on the server thread. */
     public static void announce(MinecraftServer server, String who, String command) {
         String cmd = command.startsWith("/") ? command : "/" + command;
+        boolean opChange = isOpChange(cmd);
         LOGGER.info("[AdminWatch] {} ran: {}", who, cmd);
-        Component msg = prefix()
-                .append(Component.literal(who).withStyle(ChatFormatting.RED))
+
+        MutableComponent msg = prefix();
+        if (opChange) msg.append(Component.literal("OP CHANGE! ").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+        msg.append(Component.literal(who).withStyle(ChatFormatting.RED))
                 .append(Component.literal(" ran: ").withStyle(ChatFormatting.YELLOW))
-                .append(Component.literal(cmd).withStyle(ChatFormatting.WHITE));
+                .append(Component.literal(cmd).withStyle(opChange ? ChatFormatting.RED : ChatFormatting.WHITE));
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             p.sendSystemMessage(msg);
+        }
+
+        if (discord != null) {
+            String code = "`" + cmd.replace("`", "'") + "`";
+            String line = opChange
+                    ? "\uD83D\uDEA8 **OP CHANGE** \u2014 **" + DiscordRest.escape(who) + "** ran " + code
+                    : "**" + DiscordRest.escape(who) + "** ran " + code;
+            discord.send(adminChannel, line);
         }
     }
 }
