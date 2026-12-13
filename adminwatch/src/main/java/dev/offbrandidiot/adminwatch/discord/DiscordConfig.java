@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 /**
- * Reads config/mcmw-discord.properties, shared by AdminWatch and ServerLogger.
+ * Reads config/mcmw-discord.properties, shared with other MCMW mods.
  * Creates a blank template the first time. Discord stays off until bot_token is filled in.
  */
 public final class DiscordConfig {
@@ -19,12 +19,10 @@ public final class DiscordConfig {
 
     public final String botToken;
     public final String adminWatchChannelId;
-    public final String serverChatChannelId;
 
-    private DiscordConfig(String token, String admin, String chat) {
+    private DiscordConfig(String token, String admin) {
         this.botToken = token;
         this.adminWatchChannelId = admin;
-        this.serverChatChannelId = chat;
     }
 
     public boolean hasToken() { return !botToken.isEmpty(); }
@@ -45,15 +43,14 @@ public final class DiscordConfig {
         }
         return new DiscordConfig(
                 p.getProperty("bot_token", "").trim(),
-                p.getProperty("admin_watch_channel_id", "").trim(),
-                p.getProperty("server_chat_channel_id", "").trim());
+                p.getProperty("admin_watch_channel_id", "").trim());
     }
 
     private static void writeTemplate(Path file) throws IOException {
         Files.createDirectories(file.getParent());
         try (Writer w = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
             w.write("""
-                    # MCMW Discord bot settings - shared by AdminWatch and ServerLogger.
+                    # MCMW Discord bot settings - shared with other MCMW mods.
                     # Setup guide: https://github.com/OffbrandIdiot/AdminWatch#discord-setup
                     #
                     # KEEP THIS FILE PRIVATE. Anyone with the bot token controls your bot.
@@ -61,11 +58,9 @@ public final class DiscordConfig {
                     # The bot token from the Discord Developer Portal (Bot tab -> Reset Token)
                     bot_token=
 
-                    # Right-click #admin-watch in Discord -> Copy Channel ID  (used by AdminWatch)
+                    # Right-click #admin-watch in Discord -> Copy Channel ID
                     admin_watch_channel_id=
 
-                    # Right-click #server-chat in Discord -> Copy Channel ID  (used by ServerLogger)
-                    server_chat_channel_id=
                     """);
         }
     }

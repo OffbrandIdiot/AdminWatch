@@ -1,17 +1,12 @@
-# AdminWatch + ServerLogger
+# AdminWatch
 
-Two small, open-source, **server-side** NeoForge mods for Minecraft **1.21.1**, made for the MCMW server.
+A small, open-source, **server-side** NeoForge mod for Minecraft **1.21.1** that stops silent admin abuse.
 
-| Mod | What it does |
-|---|---|
-| **AdminWatch** | Announces every command typed by an operator or the console, in game chat **and** in a Discord `#admin-watch` channel. Stops silent admin abuse. |
-| **ServerLogger** | Links Minecraft chat with a Discord `#server-chat` channel, in both directions. |
-
-Both mods use the same Discord bot, called **MCMW**. They work separately, so you can install one or both. Discord is optional for AdminWatch.
+Every command typed by an operator or the console is announced in game chat for everyone to see and, optionally, logged to a Discord `#admin-watch` channel by a bot (called **MCMW** in the guide below).
 
 ---
 
-## AdminWatch
+## What it does
 
 ### Tells every player it's installed
 About 5 seconds after a player joins (so other mods' join messages appear first), they see:
@@ -41,34 +36,21 @@ Only commands a person types by hand are announced. These are ignored:
 
 ---
 
-## ServerLogger
-
-| Minecraft → `#server-chat` | `#server-chat` → Minecraft |
-|---|---|
-| Chat messages: **Steve**: hello | Messages typed in `#server-chat` show in game as **[Discord] Alex: hi!** |
-| 📥 **Steve** joined the server / 📤 left the server | |
-| 💀 Steve was slain by Zombie | |
-| ✅ Server started / 🛑 Server stopped | |
-
-Messages from bots are ignored, and nobody gets pinged by `@everyone`.
-
----
-
 ## Installation
 
-1. Download the jars from the [Releases](../../releases) page.
-2. Put them in your server's `mods/` folder.
+1. Download the jar from the [Releases](../../releases) page.
+2. Put it in your server's `mods/` folder.
 3. Start the server once. This creates `config/mcmw-discord.properties`.
-4. Follow the Discord setup below, then restart.
+4. *(Optional)* Follow the Discord setup below, then restart. Without it, AdminWatch still announces everything in game chat.
 
-They're **server-side only**, so players don't install anything.
+It's **server-side only**, so players don't install anything.
 **Requirements:** Minecraft 1.21.1 and NeoForge 21.1.x.
 
 ---
 
 ## Discord setup
 
-You only do this once. It takes about 10 minutes.
+Optional. You only do this once, and it takes about 10 minutes.
 
 ### Step 1: Create the MCMW app
 1. Go to **https://discord.com/developers/applications** and sign in.
@@ -83,59 +65,45 @@ You only do this once. It takes about 10 minutes.
 
 > ⚠️ **The token is like a password for the bot.** Never share it, post it, or put it on GitHub. If it leaks, come back here and press **Reset Token** again.
 
-### Step 3: Turn on Message Content Intent
-Still on the **Bot** page, scroll down to **Privileged Gateway Intents**:
-1. Turn on **MESSAGE CONTENT INTENT**.
-2. Click **Save Changes**.
-
-ServerLogger needs this to read what people type in `#server-chat`.
-
-### Step 4: Invite the bot to your Discord server
+### Step 3: Invite the bot to your Discord server
 1. In the left menu, click **OAuth2**.
 2. Scroll to **OAuth2 URL Generator**.
 3. Under **Scopes**, tick **bot**.
 4. Under **Bot Permissions** (appears below), tick:
    - **View Channels**
    - **Send Messages**
-   - **Read Message History**
 5. Copy the **Generated URL** at the bottom and open it in your browser.
 6. Pick your Discord server and click **Authorize**.
 
 MCMW now shows in your server's member list (offline until the Minecraft server starts).
 
-### Step 5: Create the channels
-In your Discord server, create two text channels:
-- `#admin-watch`
-- `#server-chat`
+### Step 4: Create the channel
+In your Discord server, create a text channel called `#admin-watch`.
 
 **Tip:** make `#admin-watch` read-only for everyone except MCMW, so nobody can talk over the logs. In the channel's settings, go to **Permissions**, set **@everyone** → **Send Messages** to ❌, and add **MCMW** with **Send Messages** set to ✅.
 
-### Step 6: Copy the channel IDs
+### Step 5: Copy the channel ID
 1. Turn on Developer Mode: **User Settings** (gear icon) → **Advanced** → **Developer Mode** on.
 2. Right-click `#admin-watch` → **Copy Channel ID**. Paste it into Notepad.
-3. Right-click `#server-chat` → **Copy Channel ID**. Paste it into Notepad.
 
-### Step 7: Fill in the config
+### Step 6: Fill in the config
 Open `config/mcmw-discord.properties` on the Minecraft server and fill it in:
 
 ```properties
 bot_token=PASTE_YOUR_TOKEN_HERE
 admin_watch_channel_id=123456789012345678
-server_chat_channel_id=234567890123456789
 ```
 
-Save it and restart the Minecraft server. You should see ✅ **Server started** in `#server-chat`. Done!
+Save it and restart the Minecraft server. Run any command from the console, and it should appear in `#admin-watch`. Done!
 
 ### Troubleshooting
-Check the server log (`logs/latest.log`) for lines starting with `[MCMW]`, `[AdminWatch]` or `[ServerLogger]`:
+Check the server log (`logs/latest.log`) for lines starting with `[MCMW]` or `[AdminWatch]`:
 
 | Log says | Fix |
 |---|---|
-| `rejected the bot token` / `token is invalid` | Re-copy the token (Step 2). Make sure there are no spaces. |
-| `Message Content Intent is OFF` | Do Step 3, then restart. |
-| `can't post in channel` | The bot is missing permissions in that channel. Check Step 4 and the channel's permissions. |
-| `channel ... not found` | Wrong channel ID. Redo Step 6. |
-| Discord messages don't show in game | Make sure `server_chat_channel_id` is the `#server-chat` ID, and Step 3 is done. |
+| `rejected the bot token` | Re-copy the token (Step 2). Make sure there are no spaces. |
+| `can't post in channel` | The bot is missing permissions in that channel. Check Step 3 and the channel's permissions. |
+| `channel ... not found` | Wrong channel ID. Redo Step 5. |
 
 ---
 
@@ -174,7 +142,7 @@ gradlew.bat build      # Windows
 ./gradlew build        # Linux/macOS
 ```
 
-Jars are written to `adminwatch/build/libs/` and `serverlogger/build/libs/`.
+The jar is written to `adminwatch/build/libs/`.
 
 ## License
 
