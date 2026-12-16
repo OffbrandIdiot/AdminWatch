@@ -17,6 +17,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import dev.offbrandidiot.adminwatch.discord.DiscordConfig;
 import dev.offbrandidiot.adminwatch.discord.DiscordRest;
+import dev.offbrandidiot.adminwatch.discord.ReportingConfig;
 import org.slf4j.Logger;
 
 import java.util.Iterator;
@@ -41,7 +42,11 @@ public final class AdminWatch {
     private static DiscordRest discord;
     private static String adminChannel = "";
 
+    /** Which events to report (config/mcmw-reporting.properties). */
+    public static ReportingConfig reporting;
+
     public AdminWatch(IEventBus modBus) {
+        reporting = ReportingConfig.load(LOGGER);
         DiscordConfig cfg = DiscordConfig.load(LOGGER);
         if (cfg.hasToken() && !cfg.adminWatchChannelId.isEmpty()) {
             discord = new DiscordRest(cfg.botToken, LOGGER);
@@ -92,6 +97,13 @@ public final class AdminWatch {
         player.sendSystemMessage(prefix()
                 .append(Component.literal("This server runs AdminWatch. Every command typed by an operator or the console is announced to all players. Source: ").withStyle(ChatFormatting.YELLOW))
                 .append(link));
+    }
+
+    /** True if this is the /stop command (with or without a slash). */
+    public static boolean isStop(String cmd) {
+        String c = cmd.trim().toLowerCase(Locale.ROOT);
+        if (c.startsWith("/")) c = c.substring(1);
+        return c.equals("stop") || c.startsWith("stop ");
     }
 
     /** True for /op and /deop - these change who has admin powers, so they get highlighted. */

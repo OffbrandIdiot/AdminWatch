@@ -27,6 +27,13 @@ About 5 seconds after a player joins (so other mods' join messages appear first)
 
 Every alert is also written to the server log.
 
+### Optional: don't announce `/stop` from the console
+On first start, AdminWatch creates `config/mcmw-reporting.properties`. To hide the console running `/stop`, set:
+```properties
+report_console_stop=false
+```
+Only the console's `/stop` is affected. An OP typing `/stop` in game is still announced.
+
 ### What is *not* announced
 Only commands a person types by hand are announced. These are ignored:
 - Commands run automatically by other mods
@@ -124,8 +131,8 @@ The whole of AdminWatch is a few short files:
 Every release is built by GitHub Actions straight from the code in this repo, and lists the commit it came from plus a `SHA256SUMS.txt`.
 
 1. Ask the server owner for the SHA-256 hash of the jar in their `mods/` folder:
-   - Windows: `certutil -hashfile adminwatch-neoforge-1.21.1-1.1.0.jar SHA256`
-   - Linux/macOS: `sha256sum adminwatch-neoforge-1.21.1-1.1.0.jar`
+   - Windows: `certutil -hashfile adminwatch-neoforge-1.21.1-1.2.0.jar SHA256`
+   - Linux/macOS: `sha256sum adminwatch-neoforge-1.21.1-1.2.0.jar`
 2. If it matches the hash on the release page, it's the real, unmodified mod.
 
 ### Limitations

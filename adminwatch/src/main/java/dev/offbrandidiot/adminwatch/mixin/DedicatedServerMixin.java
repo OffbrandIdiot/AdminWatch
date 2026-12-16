@@ -17,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class DedicatedServerMixin {
     @Inject(method = "handleConsoleInput", at = @At("HEAD"))
     private void adminwatch$console(String msg, CommandSourceStack source, CallbackInfo ci) {
+        if (AdminWatch.isStop(msg) && !AdminWatch.reporting.reportConsoleStop) return;
         DedicatedServer self = (DedicatedServer) (Object) this;
         self.execute(() -> AdminWatch.announce(self, "CONSOLE", msg));
     }
